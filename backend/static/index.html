@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AICTE SmartVerify | Application Validation & Regulatory Compliance Portal</title>
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            aicte: {
+              navy: '#002147',
+              navylight: '#0d325e',
+              gold: '#D4AF37',
+              saffron: '#FF9933',
+              green: '#138808',
+              surface: '#F8FAFC',
+              border: '#E2E8F0'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tricolor-bar {
+      height: 4px;
+      background: linear-gradient(90deg, #FF9933 0%, #FF9933 33.3%, #FFFFFF 33.3%, #FFFFFF 66.6%, #138808 66.6%, #138808 100%);
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .upload-dropzone.dragover {
+      border-color: #0d325e;
+      background-color: #eff6ff;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+  <!-- GOV HEADER BAR -->
+  <header class="bg-aicte-navy text-white text-xs border-b border-aicte-navylight">
+    <div class="tricolor-bar"></div>
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center space-x-2">
+        <span class="font-medium tracking-wide">All India Council for Technical Education (AICTE) — Ministry of Education, Govt. of India</span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <span class="text-amber-300 font-semibold flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Regulatory Compliance & Document Scrutiny Portal
+        </span>
+        <span class="text-slate-300 hidden md:inline">| Academic Session 2026-27</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN NAVIGATION & ROLE SELECTOR -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <!-- Logo & Title -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+          <div class="w-10 h-10 rounded-lg bg-aicte-navy text-amber-400 flex items-center justify-center font-bold text-lg shadow-md border border-amber-400/40">
+            A
+          </div>
+          <div>
+            <div class="font-bold text-slate-900 leading-tight flex items-center gap-1.5 text-base sm:text-lg">
+              AICTE SmartVerify
+              <span class="text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded font-medium">National Portal</span>
+            </div>
+            <div class="text-xs text-slate-500 font-medium">Application Validation, Document Authentication & Regulatory Scrutiny System</div>
+          </div>
+        </div>
+
+        <!-- Role Selector & User Profile -->
+        <div class="flex items-center space-x-3">
+          <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+            <span class="text-xs text-slate-500 px-2 font-medium hidden sm:inline">Active Portal:</span>
+            <select id="roleSelector" onchange="changeRole(this.value)" class="text-xs font-semibold bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="institution">🎓 Institution Portal (College Management)</option>
+              <option value="aicte_officer">🏛️ Scrutiny Officer Workspace</option>
+              <option value="aicte_admin">⚙️ AICTE Administrator Portal</option>
+            </select>
+          </div>
+          <!-- Mobile Menu Toggle Button -->
+          <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ROLE-SPECIFIC SUB-NAVIGATION BAR (DESKTOP) -->
+      <div id="subnavContainer" class="hidden md:flex border-t border-slate-100 py-1 space-x-1 overflow-x-auto text-xs font-medium">
+        <!-- Injected via JavaScript depending on role -->
+      </div>
+    </div>
+
+    <!-- MOBILE NAVIGATION DRAWER -->
+    <div id="mobileDrawer" class="hidden md:hidden border-t border-slate-200 bg-slate-50 px-4 py-3 space-y-2 text-sm">
+      <!-- Injected via JavaScript -->
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div id="appRoot">
+      <!-- Dynamic View Containers Injected Here -->
+    </div>
+  </main>
+
+  <!-- MODALS -->
+  <!-- 1. Evidence-Linked Verification Report Modal -->
+  <div id="reportModal" class="fixed inset-0 bg-slate-900/60 z-50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="bg-aicte-navy text-white px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i data-lucide="clipboard-check" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="font-bold text-base">Evidence-Linked Regulatory Verification Report</h3>
+        </div>
+        <button onclick="closeModal('reportModal')" class="text-slate-300 hover:text-white p-1 rounded-lg">✕</button>
+      </div>
+      <div id="reportModalBody" class="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-6 text-sm">
+        <!-- Injected via JS -->
+      </div>
+      <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-between items-center">
+        <span class="text-xs text-slate-500">AICTE Regulatory Compliance Verification Engine</span>
+        <div class="flex space-x-2">
+          <button onclick="window.print()" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded hover:bg-slate-100 flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Report
+          </button>
+          <button onclick="closeModal('reportModal')" class="px-4 py-1.5 text-xs font-semibold bg-blue-600 text-white rounded hover:bg-blue-500">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Mock Issuer Verification Sandbox Modal -->
+  <div id="issuerModal" class="fixed inset-0 bg-slate-900/60 z-50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full flex flex-col overflow-hidden border border-slate-200">
+      <div class="bg-emerald-900 text-white px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i data-lucide="badge-check" class="w-5 h-5 text-emerald-300"></i>
+          <h3 class="font-bold text-base">Third-Party Issuing Authority Verification Sandbox</h3>
+        </div>
+        <button onclick="closeModal('issuerModal')" class="text-slate-300 hover:text-white p-1 rounded-lg">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg text-blue-900 text-xs font-medium flex items-start gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5"></i>
+          <div>
+            <strong>Simulated Authority Verification Sandbox (Test Interface)</strong><br/>
+            Demonstrates architectural readiness for electronic API query and verification against State Fire Services Directorates, Municipal Corporations, and Town Planning Registries. External query responses are simulated in this sandbox environment.
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Enter Certificate Reference Number:</label>
+          <div class="flex gap-2">
+            <input type="text" id="issuerCertInput" value="CERT-DEMO-101" placeholder="e.g. CERT-DEMO-101, CERT-DEMO-102" class="flex-1 px-3 py-2 border border-slate-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono">
+            <button onclick="runIssuerQuery()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded font-semibold text-xs flex items-center gap-1.5">
+              <i data-lucide="search" class="w-4 h-4"></i> Query Authority
+            </button>
+          </div>
+          <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
+            <span class="text-slate-500">Sample Registry References:</span>
+            <button onclick="setCertPin('MSFS-NOC-2026-101')" class="underline text-blue-600 font-mono">MSFS-NOC-2026-101 (Fire Safety NOC)</button>
+            <button onclick="setCertPin('PMC-BCC-2024-102')" class="underline text-blue-600 font-mono">PMC-BCC-2024-102 (Bldg Completion)</button>
+            <button onclick="setCertPin('CERT-DEMO-EXPIRED')" class="underline text-rose-600 font-mono">CERT-DEMO-EXPIRED (Pollution Board)</button>
+            <button onclick="setCertPin('CERT-DEMO-TAMPERED')" class="underline text-amber-600 font-mono">CERT-DEMO-TAMPERED (Revenue Dept)</button>
+          </div>
+        </div>
+
+        <div id="issuerResultBox" class="border border-slate-200 rounded-lg p-4 bg-slate-50 min-h-[160px]">
+          <div class="text-center text-slate-400 py-6 text-xs">Click 'Query Authority' to inspect returned electronic record.</div>
+        </div>
+      </div>
+      <div class="bg-slate-100 px-6 py-3 border-t border-slate-200 flex justify-end">
+        <button onclick="closeModal('issuerModal')" class="px-4 py-1.5 text-xs font-semibold bg-slate-700 text-white rounded hover:bg-slate-600">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Reviewer Action / Correction Request Modal -->
+  <div id="actionModal" class="fixed inset-0 bg-slate-900/60 z-50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full flex flex-col overflow-hidden border border-slate-200">
+      <div class="bg-slate-800 text-white px-6 py-4 flex justify-between items-center">
+        <h3 class="font-bold text-base" id="actionModalTitle">Record Reviewer Regulatory Observation</h3>
+        <button onclick="closeModal('actionModal')" class="text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Action Type:</label>
+          <select id="actionTypeSelect" class="w-full px-3 py-2 border border-slate-300 rounded text-xs font-medium focus:ring-2 focus:ring-blue-500">
+            <option value="Observation Added">Add Scrutiny Observation</option>
+            <option value="Correction Requested">Request Institutional Clarification / Correction</option>
+            <option value="Refer for Physical Inspection">Refer to Expert Visiting Committee (EVC) for Physical Inspection</option>
+            <option value="Escalated">Escalate to Standing Hearing Committee (SHC)</option>
+            <option value="Approved for Scrutiny">Mark Preliminary Scrutiny as Cleared</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Official Regulatory Remarks / Directive:</label>
+          <textarea id="actionRemarksInput" rows="4" placeholder="Enter specific finding reference, reason for action, and directive to college..." class="w-full px-3 py-2 border border-slate-300 rounded text-xs focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeModal('actionModal')" class="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded bg-white hover:bg-slate-100">Cancel</button>
+        <button onclick="submitReviewerAction()" class="px-4 py-1.5 text-xs font-semibold bg-blue-700 text-white rounded hover:bg-blue-600">Submit Action</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-auto py-4 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center space-x-2">
+        <span class="font-semibold text-slate-800">AICTE SmartVerify</span>
+        <span>• All India Council for Technical Education (AICTE), New Delhi</span>
+      </div>
+      <div>
+        <span>Official Regulatory Scrutiny & Compliance Verification System</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // --- STATE MANAGEMENT ---
+    let currentRole = 'institution'; // 'institution' | 'aicte_officer' | 'aicte_admin'
+    let currentTab = 'dashboard';
+    let currentAppId = null;
+    let applications = [];
+    let referenceInstitution = {};
+    let complianceRules = [];
+    let auditLog = [];
+
+    // --- INITIALIZATION ---
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadInitialData();
+      if (applications.length > 0 && !currentAppId) {
+        currentAppId = applications[0].id;
+      }
+      renderNavigation();
+      renderCurrentView();
+      lucide.createIcons();
+    });
+
+    async function loadInitialData() {
+      try {
+        const [appRes, refRes, ruleRes, audRes] = await Promise.all([
+          fetch('/api/applications').then(r => r.json()),
+          fetch('/api/admin/reference-record').then(r => r.json()),
+          fetch('/api/admin/rules').then(r => r.json()),
+          fetch('/api/officer/audit-log').then(r => r.json())
+        ]);
+        if (appRes && appRes.status === 'success') applications = appRes.data || [];
+        if (refRes && refRes.status === 'success') referenceInstitution = refRes.data || {};
+        if (ruleRes && ruleRes.status === 'success') complianceRules = ruleRes.data || [];
+        if (audRes && audRes.status === 'success') auditLog = audRes.data || [];
+      } catch (err) {
+        console.warn('API error during data load:', err);
+      }
+    }
+
+    function changeRole(newRole) {
+      currentRole = newRole;
+      currentTab = (newRole === 'institution') ? 'dashboard' : (newRole === 'aicte_officer' ? 'queue' : 'categories');
+      renderNavigation();
+      renderCurrentView();
+      lucide.createIcons();
+    }
+
+    function switchTab(tabName, appId = null) {
+      currentTab = tabName;
+      if (appId) currentAppId = appId;
+      renderNavigation();
+      renderCurrentView();
+      lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      const d = document.getElementById('mobileDrawer');
+      d.classList.toggle('hidden');
+    }
+
+    // --- NAVIGATION RENDERING ---
+    function renderNavigation() {
+      const subnav = document.getElementById('subnavContainer');
+      const drawer = document.getElementById('mobileDrawer');
+      let navItems = [];
+
+      if (currentRole === 'institution') {
+        navItems = [
+          { id: 'dashboard', label: 'Dashboard & Overview', icon: 'layout-dashboard' },
+          { id: 'create_app', label: 'Submit New Application', icon: 'file-plus' },
+          { id: 'my_apps', label: 'My Applications', icon: 'folder' },
+          { id: 'profile', label: 'Institute Profile', icon: 'building' }
+        ];
+      } else if (currentRole === 'aicte_officer') {
+        navItems = [
+          { id: 'queue', label: 'Scrutiny Queue', icon: 'inbox' },
+          { id: 'workspace', label: 'Verification Workspace', icon: 'split' },
+          { id: 'evidence_report', label: 'Evidence Report', icon: 'file-text' },
+          { id: 'issuer_sandbox', label: 'Issuer Sandbox', icon: 'badge-check' },
+          { id: 'infra_review', label: 'Infrastructure Review', icon: 'microscope' },
+          { id: 'audit_trail', label: 'Regulatory Audit Trail', icon: 'history' }
+        ];
+      } else if (currentRole === 'aicte_admin') {
+        navItems = [
+          { id: 'categories', label: 'Approval Categories', icon: 'grid' },
+          { id: 'templates', label: 'Template & Metadata Schema', icon: 'sliders' },
+          { id: 'rules_config', label: 'Regulatory Rules Config', icon: 'shield-alert' },
+          { id: 'ref_records', label: 'Institutional Reference DB', icon: 'database' }
+        ];
+      }
+
+      // Render Desktop subnav
+      subnav.innerHTML = navItems.map(item => `
+        <button onclick="switchTab('${item.id}')" class="px-3.5 py-2 rounded-md flex items-center gap-1.5 transition whitespace-nowrap ${currentTab === item.id ? 'bg-blue-50 text-blue-900 font-bold border-b-2 border-blue-700' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}">
+          <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i> ${item.label}
+        </button>
+      `).join('');
+
+      // Render Mobile drawer
+      drawer.innerHTML = navItems.map(item => `
+        <button onclick="switchTab('${item.id}'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${currentTab === item.id ? 'bg-blue-100 text-blue-900 font-bold' : 'text-slate-700 hover:bg-slate-200'}">
+          <i data-lucide="${item.icon}" class="w-4 h-4"></i> ${item.label}
+        </button>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // --- MAIN VIEW DISPATCHER ---
+    function renderCurrentView() {
+      const root = document.getElementById('appRoot');
+      const activeApp = applications.find(a => a.id === currentAppId) || (applications.length > 0 ? applications[0] : null);
+
+      switch (currentTab) {
+        // Institution Pages
+        case 'dashboard':
+          root.innerHTML = renderInstitutionDashboard(activeApp);
+          break;
+        case 'create_app':
+          root.innerHTML = renderCreateApplicationWizard();
+          break;
+        case 'my_apps':
+          root.innerHTML = renderMyApplicationsList();
+          break;
+        case 'profile':
+          root.innerHTML = renderInstitutionProfile();
+          break;
+
+        // Officer Pages
+        case 'queue':
+          root.innerHTML = renderOfficerQueue();
+          break;
+        case 'workspace':
+          root.innerHTML = renderVerificationWorkspace(activeApp);
+          break;
+        case 'evidence_report':
+          root.innerHTML = renderEvidenceReportView(activeApp);
+          break;
+        case 'issuer_sandbox':
+          root.innerHTML = renderIssuerSandboxPage();
+          break;
+        case 'infra_review':
+          root.innerHTML = renderInfrastructureReviewPage(activeApp);
+          break;
+        case 'audit_trail':
+          root.innerHTML = renderAuditTrailPage();
+          break;
+
+        // Admin Pages
+        case 'categories':
+          root.innerHTML = renderAdminCategories();
+          break;
+        case 'templates':
+          root.innerHTML = renderAdminTemplates();
+          break;
+        case 'rules_config':
+          root.innerHTML = renderAdminRulesConfig();
+          break;
+        case 'ref_records':
+          root.innerHTML = renderAdminRefRecords();
+          break;
+
+        default:
+          root.innerHTML = renderInstitutionDashboard(activeApp);
+      }
+      lucide.createIcons();
+    }
+
+    // ========================================================
+    // 1. INSTITUTION PORTAL VIEWS
+    // ========================================================
+    function renderInstitutionDashboard(activeApp) {
+      if (!activeApp) {
+        return `
+          <div class="space-y-6">
+            <!-- Welcome Header -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h1 class="text-xl font-bold text-slate-900">ABC Institute of Technology, Pune</h1>
+                  <span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-medium">NAAC A+ Accredited</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">Permanent Institute ID: <span class="font-mono font-semibold text-slate-700">1-1234567890</span> | Affiliation: Savitribai Phule Pune University</p>
+              </div>
+              <div>
+                <button onclick="switchTab('create_app')" class="bg-blue-700 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i> Create New Application
+                </button>
+              </div>
+            </div>
+
+            <!-- Ready for Submission Notice Card -->
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-8 text-center space-y-4 shadow-sm">
+              <div class="w-14 h-14 bg-blue-700 text-white rounded-full flex items-center justify-center mx-auto shadow-md">
+                <i data-lucide="file-check" class="w-7 h-7"></i>
+              </div>
+              <div class="max-w-xl mx-auto space-y-2">
+                <h2 class="text-lg font-bold text-slate-900">Academic Cycle 2026-27 Approval Submission Ready</h2>
+                <p class="text-xs text-slate-600">
+                  Welcome to the AICTE SmartVerify Portal. No application has been submitted yet for the current academic year. Submit your Extension of Approval (EoA) application along with your approval document to initiate automated regulatory validation.
+                </p>
+              </div>
+              <div>
+                <button onclick="switchTab('create_app')" class="bg-blue-700 hover:bg-blue-600 text-white px-5 py-2.5 rounded-lg text-xs font-bold shadow-md hover:shadow-lg transition inline-flex items-center gap-2">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i> Start New EoA Application Now
+                </button>
+              </div>
+            </div>
+
+            <!-- Pre-requisite Checklist -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Required Submission Documents Checklist</h3>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
+                  <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i> Extension of Approval (EoA)
+                  </div>
+                  <p class="text-slate-500 text-[11px]">Authorized AICTE approval letter containing Permanent ID, Application ID, and sanctioned course intakes.</p>
+                </div>
+                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
+                  <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i data-lucide="flame" class="w-4 h-4 text-amber-600"></i> Fire Safety NOC Certificate
+                  </div>
+                  <p class="text-slate-500 text-[11px]">Statutory Fire Directorate NOC compliant with National Building Code (NBC) Part IV norms.</p>
+                </div>
+                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
+                  <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i data-lucide="building-2" class="w-4 h-4 text-emerald-600"></i> Building Completion Sanction
+                  </div>
+                  <p class="text-slate-500 text-[11px]">Sanctioned educational occupancy and built-up area certificate from municipal planning authority.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const statusColor = getStatusBadgeClass(activeApp.status);
+
+      return `
+        <div class="space-y-6">
+          <!-- Page Header -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-xl font-bold text-slate-900">${activeApp.institution_name || 'ABC Institute of Technology'}</h1>
+                <span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-medium">NAAC A+ Accredited</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Permanent Institute ID: <span class="font-mono font-semibold text-slate-700">${activeApp.permanent_id || '1-1234567890'}</span> | Affiliation: Savitribai Phule Pune University</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="switchTab('create_app')" class="bg-blue-700 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Submit New Application
+              </button>
+            </div>
+          </div>
+
+          <!-- Stat Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <div class="flex justify-between items-center text-slate-500 text-xs">
+                <span>Active Cycle</span>
+                <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
+              </div>
+              <div class="text-2xl font-bold text-slate-900 mt-2">${activeApp.academic_year || '2026-27'}</div>
+              <div class="text-[11px] text-emerald-600 mt-1 font-medium">${activeApp.category || 'Extension of Approval (EoA)'}</div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <div class="flex justify-between items-center text-slate-500 text-xs">
+                <span>Application Status</span>
+                <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
+              </div>
+              <div class="mt-2">
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold ${statusColor}">${activeApp.status || 'Draft'}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-2">Ref: ${activeApp.application_id || activeApp.id}</div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <div class="flex justify-between items-center text-slate-500 text-xs">
+                <span>Preliminary Verification</span>
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div class="text-2xl font-bold text-slate-900 mt-2">${activeApp.overall_score || 0}%</div>
+              <div class="text-[11px] text-slate-500 mt-1">${(activeApp.findings || []).length} automated checks completed</div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <div class="flex justify-between items-center text-slate-500 text-xs">
+                <span>Official Scrutiny Remarks</span>
+                <i data-lucide="message-square" class="w-4 h-4 text-purple-600"></i>
+              </div>
+              <div class="text-xs text-slate-800 font-semibold mt-2 truncate">${(activeApp.reviewer_actions || []).length > 0 ? activeApp.reviewer_actions[0].action_type : 'No pending remarks'}</div>
+              <div class="text-[11px] text-slate-500 mt-1">Regional Scrutiny Office</div>
+            </div>
+          </div>
+
+          <!-- Active Application Summary Card -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+              <div class="flex items-center gap-2">
+                <i data-lucide="file-check-2" class="w-5 h-5 text-blue-700"></i>
+                <h3 class="font-bold text-sm text-slate-900">Current Application Overview: ${activeApp.application_id || activeApp.id}</h3>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="openVerificationReportModal('${activeApp.id}')" class="text-xs text-blue-700 font-semibold hover:underline flex items-center gap-1">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Full Verification Findings
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="space-y-3">
+                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Sanctioned Course Offerings</h4>
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-2">
+                  <div class="flex justify-between pb-1 border-b border-slate-200">
+                    <span class="font-semibold text-slate-800">Computer Engineering (UG)</span>
+                    <span class="font-bold text-blue-800">120 Seats</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="font-semibold text-slate-800">Artificial Intelligence & Data Science</span>
+                    <span class="font-bold text-blue-800">60 Seats</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Document Checklist Status</h4>
+                <div class="space-y-1.5 text-xs">
+                  ${(activeApp.documents || []).map(d => `
+                    <div class="flex items-center justify-between p-2 rounded bg-slate-50 border border-slate-200">
+                      <span class="font-medium truncate max-w-[180px]">${d.filename}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded font-semibold ${d.ocr_processed ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200'}">OCR Verified</span>
+                    </div>
+                  `).join('') || '<div class="text-slate-400">No documents uploaded yet.</div>'}
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Latest Scrutiny Timeline</h4>
+                <div class="space-y-2 text-xs">
+                  ${(activeApp.reviewer_actions || []).map(act => `
+                    <div class="p-2.5 rounded bg-blue-50/50 border border-blue-100 text-blue-900">
+                      <div class="font-semibold flex justify-between">
+                        <span>${act.action_type}</span>
+                        <span class="text-[10px] text-slate-400">${act.timestamp.split(' ')[0]}</span>
+                      </div>
+                      <p class="text-[11px] text-slate-600 mt-1">${act.remarks}</p>
+                    </div>
+                  `).join('') || '<div class="text-slate-400">Awaiting official scrutiny assignment.</div>'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 2. CREATE APPLICATION WIZARD ---
+    function renderCreateApplicationWizard() {
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Extension of Approval (EoA) Application Submission</h2>
+                <p class="text-xs text-slate-500 mt-1">Academic Year 2026-27 • AI-Assisted Document Verification & Regulatory Scrutiny</p>
+              </div>
+              <span class="text-xs bg-blue-100 text-blue-900 px-3 py-1 rounded font-semibold">Self-Service Institutional Portal</span>
+            </div>
+            
+            <!-- Step Indicator -->
+            <div class="mt-6 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+              <div class="p-2 rounded bg-blue-700 text-white flex items-center justify-center gap-1.5">
+                <i data-lucide="building" class="w-3.5 h-3.5"></i> 1. Institutional Details
+              </div>
+              <div class="p-2 rounded bg-blue-700 text-white flex items-center justify-center gap-1.5">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> 2. Course & Intake
+              </div>
+              <div class="p-2 rounded bg-blue-700 text-white flex items-center justify-center gap-1.5">
+                <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> 3. Document Upload & Submit
+              </div>
+            </div>
+          </div>
+
+          <!-- Application Creation Form -->
+          <form id="newAppForm" onsubmit="handleApplicationSubmission(event)" class="space-y-6">
+            <!-- SECTION 1: Institutional & Application Details -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-100">
+                <i data-lucide="file-text" class="w-4 h-4 text-blue-700"></i> Step 1: Institutional & Application Information
+              </h3>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Institution Name <span class="text-rose-500">*</span></label>
+                  <input type="text" id="appInstName" required value="${referenceInstitution.institution_name || 'ABC Institute of Technology'}" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-600 font-medium">
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Permanent Institute ID (PID) <span class="text-rose-500">*</span></label>
+                  <input type="text" id="appPermId" required value="${referenceInstitution.permanent_id || '1-1234567890'}" class="w-full px-3 py-2 border border-slate-300 rounded font-mono font-medium focus:ring-2 focus:ring-blue-600">
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Application Reference ID <span class="text-rose-500">*</span></label>
+                  <input type="text" id="appIdInput" required value="APP-2026-001" class="w-full px-3 py-2 border border-slate-300 rounded font-mono font-medium focus:ring-2 focus:ring-blue-600">
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Approval Category <span class="text-rose-500">*</span></label>
+                  <select id="appCategory" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-600 font-medium">
+                    <option value="Extension of Approval (EoA)">Extension of Approval (EoA)</option>
+                    <option value="Grant of New Technical Institution Approval">Grant of New Technical Institution Approval</option>
+                    <option value="Increase in Intake / Introduction of New Course">Increase in Intake / Introduction of New Course</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Academic Session <span class="text-rose-500">*</span></label>
+                  <select id="appAcademicYear" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-600 font-medium">
+                    <option value="2026-27">2026-27 (Current Cycle)</option>
+                    <option value="2025-26">2025-26</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Head of Institute Email <span class="text-rose-500">*</span></label>
+                  <input type="email" id="appEmail" required value="principal@abctech.edu.in" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-600 font-medium">
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 2: Course & Approved Intake Information -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-100">
+                <i data-lucide="layers" class="w-4 h-4 text-blue-700"></i> Step 2: Course & Intake Schedule
+              </h3>
+              <p class="text-xs text-slate-500">The courses and intake below reflect the institutional renewal submission to be validated against the uploaded approval document.</p>
+              
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                    <tr>
+                      <th class="p-2.5">Programme</th>
+                      <th class="p-2.5">Level</th>
+                      <th class="p-2.5">Course Name</th>
+                      <th class="p-2.5">Affiliating University</th>
+                      <th class="p-2.5 text-right">Sanctioned Intake</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <tr>
+                      <td class="p-2.5 font-medium">ENGINEERING AND TECHNOLOGY</td>
+                      <td class="p-2.5">UG</td>
+                      <td class="p-2.5 font-semibold text-slate-900">COMPUTER ENGINEERING</td>
+                      <td class="p-2.5">Savitribai Phule Pune University</td>
+                      <td class="p-2.5 text-right font-mono font-bold text-blue-900">120 Seats</td>
+                    </tr>
+                    <tr>
+                      <td class="p-2.5 font-medium">ENGINEERING AND TECHNOLOGY</td>
+                      <td class="p-2.5">UG</td>
+                      <td class="p-2.5 font-semibold text-slate-900">ARTIFICIAL INTELLIGENCE AND DATA SCIENCE</td>
+                      <td class="p-2.5">Savitribai Phule Pune University</td>
+                      <td class="p-2.5 text-right font-mono font-bold text-blue-900">60 Seats</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- SECTION 3: Document Upload & Verification Runner -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6">
+              <div class="border-b border-slate-200 pb-3">
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="upload-cloud" class="w-4 h-4 text-blue-700"></i> Step 3: Upload Extension of Approval (EoA) Document
+                </h3>
+                <p class="text-xs text-slate-500 mt-1">Upload the official AICTE Extension of Approval PDF document for automatic text extraction, metadata parsing, and regulatory rule verification.</p>
+              </div>
+
+              <!-- Upload Drag-Drop Box -->
+              <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center space-y-3 bg-slate-50 hover:bg-slate-100 transition cursor-pointer" onclick="document.getElementById('eoaFileInput').click()">
+                <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mx-auto">
+                  <i data-lucide="file-up" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-800 cursor-pointer">Choose Official EoA PDF Document</label>
+                  <span class="text-xs text-slate-500">Click to browse or drag and drop your PDF file here</span>
+                </div>
+                <input type="file" id="eoaFileInput" accept=".pdf,application/pdf" class="hidden" onchange="handleFileSelect(this)">
+                
+                <div id="selectedFileInfo" class="hidden bg-white p-3 rounded-lg border border-slate-200 text-xs text-slate-700 max-w-md mx-auto text-left shadow-sm">
+                  <div class="flex items-center justify-between font-semibold">
+                    <span id="selectedFileName" class="truncate text-blue-900">document.pdf</span>
+                    <span id="selectedFileSize" class="text-slate-500">0 KB</span>
+                  </div>
+                  <div class="text-[11px] text-emerald-700 mt-1 flex items-center gap-1">
+                    <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> File selected and ready for extraction
+                  </div>
+                </div>
+              </div>
+
+              <!-- Supporting Documents Checklist (Optional) -->
+              <div class="border-t border-slate-200 pt-4 space-y-2 text-xs">
+                <h4 class="font-bold text-slate-700 uppercase tracking-wide">Supporting Statutory Certificates (Optional)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <div>
+                      <div class="font-semibold text-slate-800">Fire Safety NOC (NBC Part IV)</div>
+                      <div class="text-[11px] text-slate-500">Ref: MSFS-NOC-2026-101</div>
+                    </div>
+                    <span class="text-emerald-700 font-semibold text-[11px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Verified</span>
+                  </div>
+                  <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <div>
+                      <div class="font-semibold text-slate-800">Building Completion Sanction</div>
+                      <div class="text-[11px] text-slate-500">Ref: PMC-BCC-2024-102</div>
+                    </div>
+                    <span class="text-emerald-700 font-semibold text-[11px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Verified</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Processing Indicator (Hidden initially) -->
+              <div id="submissionProgress" class="hidden p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-2 text-xs text-blue-900">
+                <div class="flex items-center gap-2 font-bold">
+                  <svg class="animate-spin h-4 w-4 text-blue-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                  </svg>
+                  <span id="progressText">Executing PyMuPDF Digital Text Extraction & Rule-Based Scrutiny...</span>
+                </div>
+                <div class="w-full bg-blue-200 h-1.5 rounded-full overflow-hidden">
+                  <div class="bg-blue-700 h-1.5 rounded-full animate-pulse w-3/4"></div>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <div class="flex justify-end pt-2">
+                <button type="submit" id="submitBtn" class="bg-blue-700 hover:bg-blue-600 text-white px-6 py-2.5 rounded-lg text-xs font-bold shadow-md hover:shadow-lg transition flex items-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i> Submit Application & Run Verification
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleFileSelect(input) {
+      if (input.files && input.files.length > 0) {
+        const file = input.files[0];
+        document.getElementById('selectedFileName').innerText = file.name;
+        document.getElementById('selectedFileSize').innerText = `${(file.size / 1024).toFixed(1)} KB`;
+        document.getElementById('selectedFileInfo').classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    // --- 3. MY APPLICATIONS LIST ---
+    function renderMyApplicationsList() {
+      if (applications.length === 0) {
+        return `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Submitted Institutional Applications</h2>
+                <p class="text-xs text-slate-500">Track preliminary validation statuses and regulatory scrutiny remarks</p>
+              </div>
+              <button onclick="switchTab('create_app')" class="bg-blue-700 hover:bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+                + New Application
+              </button>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-500 text-xs space-y-2">
+              <i data-lucide="inbox" class="w-8 h-8 text-slate-400 mx-auto"></i>
+              <div class="font-semibold text-slate-700">No applications found</div>
+              <p>You have not submitted any applications yet. Click '+ New Application' to submit an application.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-4">
+          <div class="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Submitted Institutional Applications</h2>
+              <p class="text-xs text-slate-500">Track preliminary validation statuses and regulatory scrutiny remarks</p>
+            </div>
+            <button onclick="switchTab('create_app')" class="bg-blue-700 hover:bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+              + New Application
+            </button>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[11px]">
+                  <tr>
+                    <th class="p-3">Application ID</th>
+                    <th class="p-3">Category</th>
+                    <th class="p-3">Academic Session</th>
+                    <th class="p-3">Compliance Score</th>
+                    <th class="p-3">Current Status</th>
+                    <th class="p-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  ${applications.map(app => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="p-3 font-mono font-bold text-blue-900">${app.application_id || app.id}</td>
+                      <td class="p-3">${app.category}</td>
+                      <td class="p-3">${app.academic_year}</td>
+                      <td class="p-3">
+                        <span class="font-bold ${app.overall_score >= 80 ? 'text-emerald-700' : (app.overall_score >= 40 ? 'text-amber-700' : 'text-rose-700')}">
+                          ${app.overall_score}%
+                        </span>
+                      </td>
+                      <td class="p-3">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${getStatusBadgeClass(app.status)}">${app.status}</span>
+                      </td>
+                      <td class="p-3 space-x-2">
+                        <button onclick="openVerificationReportModal('${app.id}')" class="text-blue-700 hover:underline font-semibold">Report</button>
+                        <button onclick="switchTab('workspace', '${app.id}'); changeRole('aicte_officer')" class="text-slate-600 hover:underline">Scrutiny View</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 4. INSTITUTION PROFILE ---
+    function renderInstitutionProfile() {
+      return `
+        <div class="max-w-3xl mx-auto bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">${referenceInstitution.institution_name || 'ABC Institute of Technology, Pune'}</h2>
+              <p class="text-xs text-slate-500">Official AICTE Institutional Master Record</p>
+            </div>
+            <span class="bg-blue-100 text-blue-900 px-3 py-1 rounded text-xs font-bold">PID: ${referenceInstitution.permanent_id || '1-1234567890'}</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 text-xs">
+            <div><strong>Establishment Year:</strong> 2004</div>
+            <div><strong>Affiliating University:</strong> ${referenceInstitution.affiliating_university || 'Savitribai Phule Pune University'}</div>
+            <div><strong>Campus Address:</strong> ${referenceInstitution.address || 'Sector 24, Pradhikaran, Nigdi, Pune, Maharashtra - 411044'}</div>
+            <div><strong>Head of Institution:</strong> Dr. Aniruddha Joshi (Principal)</div>
+            <div><strong>Contact Email:</strong> principal@abctech.edu.in</div>
+            <div><strong>Land Title Area:</strong> 10.25 Acres (Clear Title)</div>
+          </div>
+
+          <div class="border-t border-slate-200 pt-4">
+            <h4 class="text-xs font-bold text-slate-700 mb-2">Sanctioned Programmes and Approved Intake</h4>
+            <div class="p-3 bg-slate-50 rounded border border-slate-200 text-xs space-y-1">
+              <div class="flex justify-between"><span>UG - Computer Engineering:</span> <strong>120 Seats</strong></div>
+              <div class="flex justify-between"><span>UG - Artificial Intelligence & Data Science:</span> <strong>60 Seats</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================================================
+    // 2. AICTE OFFICER / REVIEWER WORKSPACE VIEWS
+    // ========================================================
+    function renderOfficerQueue() {
+      if (applications.length === 0) {
+        return `
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <div>
+                <h1 class="text-xl font-bold text-slate-900">AICTE Scrutiny & Verification Queue</h1>
+                <p class="text-xs text-slate-500 mt-1">Regional Scrutiny Directorate • Automated Document & Compliance Scrutiny</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-500 text-xs space-y-2">
+              <i data-lucide="inbox" class="w-8 h-8 text-slate-400 mx-auto"></i>
+              <div class="font-semibold text-slate-700">No applications currently in scrutiny queue</div>
+              <p>Applications submitted by institutions will appear here for officer review and action.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-6">
+          <!-- Queue Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div>
+              <h1 class="text-xl font-bold text-slate-900">AICTE Scrutiny & Verification Queue</h1>
+              <p class="text-xs text-slate-500 mt-1">Regional Scrutiny Directorate • Automated Document & Compliance Scrutiny</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Total Applications:</span>
+              <span class="text-xs font-bold bg-blue-100 text-blue-900 px-2.5 py-1 rounded">${applications.length}</span>
+            </div>
+          </div>
+
+          <!-- Queue Table -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[11px]">
+                <tr>
+                  <th class="p-3">Application ID</th>
+                  <th class="p-3">Institution Name</th>
+                  <th class="p-3">Category</th>
+                  <th class="p-3">Validation Findings</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                ${applications.map(app => {
+                  const criticalCount = (app.findings || []).filter(f => f.severity === 'Critical' && f.status !== 'Matched').length;
+                  const warningCount = (app.findings || []).filter(f => f.severity === 'Warning' && f.status !== 'Matched').length;
+                  return `
+                    <tr class="hover:bg-blue-50/40 transition">
+                      <td class="p-3 font-mono font-bold text-blue-900">${app.application_id || app.id}</td>
+                      <td class="p-3">
+                        <div class="font-semibold text-slate-900">${app.institution_name}</div>
+                        <div class="text-[10px] text-slate-400">PID: ${app.permanent_id}</div>
+                      </td>
+                      <td class="p-3">${app.category}</td>
+                      <td class="p-3">
+                        <div class="flex items-center gap-1.5">
+                          ${criticalCount > 0 ? `<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded text-[10px] font-bold">${criticalCount} Critical</span>` : ''}
+                          ${warningCount > 0 ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">${warningCount} Warning</span>` : ''}
+                          ${criticalCount === 0 && warningCount === 0 && (app.findings || []).length > 0 ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">All Passed</span>` : ''}
+                          ${(app.findings || []).length === 0 ? `<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px]">Awaiting Processing</span>` : ''}
+                        </div>
+                      </td>
+                      <td class="p-3">
+                        <span class="px-2.5 py-0.5 rounded text-[11px] font-semibold ${getStatusBadgeClass(app.status)}">${app.status}</span>
+                      </td>
+                      <td class="p-3 text-right space-x-2">
+                        <button onclick="switchTab('workspace', '${app.id}')" class="bg-blue-700 hover:bg-blue-600 text-white px-3 py-1 rounded font-semibold text-xs transition shadow-sm">
+                          Scrutiny Workspace →
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 5. SPLIT-SCREEN VERIFICATION WORKSPACE ---
+    function renderVerificationWorkspace(app) {
+      if (!app) {
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-500 text-xs space-y-2">
+            <i data-lucide="split" class="w-8 h-8 text-slate-400 mx-auto"></i>
+            <div class="font-semibold text-slate-700">No application selected for scrutiny</div>
+            <p>Please submit an application from the Institution Portal or choose one from the Scrutiny Queue.</p>
+          </div>
+        `;
+      }
+
+      const activeDoc = (app.documents || [])[0] || {};
+      const findings = app.findings || [];
+
+      return `
+        <div class="space-y-4">
+          <!-- Workspace Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-3">
+              <button onclick="switchTab('queue')" class="p-1.5 bg-slate-100 hover:bg-slate-200 rounded text-slate-600">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <div>
+                <h1 class="text-base font-bold text-slate-900">${app.institution_name} — Scrutiny Workspace</h1>
+                <p class="text-xs text-slate-500">Application: <span class="font-mono text-blue-900 font-bold">${app.application_id || app.id}</span> | Permanent ID: ${app.permanent_id}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openActionModal('${app.id}')" class="bg-blue-700 hover:bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Record Officer Action
+              </button>
+              <button onclick="openVerificationReportModal('${app.id}')" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 px-3 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Evidence Report
+              </button>
+            </div>
+          </div>
+
+          <!-- SPLIT SCREEN LAYOUT -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- LEFT COLUMN: ORIGINAL DOCUMENT PREVIEW (5 Cols) -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col h-[700px] overflow-hidden">
+              <div class="px-4 py-3 bg-slate-800 text-white flex justify-between items-center text-xs">
+                <div class="flex items-center gap-2 font-medium truncate">
+                  <i data-lucide="file" class="w-4 h-4 text-amber-400"></i>
+                  <span class="truncate">${activeDoc.filename || 'No Document Attached'}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${activeDoc.saved_path || activeDoc.filename ? `
+                    <a href="/api/documents/view/${activeDoc.saved_path || activeDoc.filename}" target="_blank" class="text-blue-300 hover:underline flex items-center gap-1 text-[11px]">
+                      <i data-lucide="maximize-2" class="w-3 h-3"></i> Fullscreen
+                    </a>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Document Viewer Iframe -->
+              <div class="flex-1 bg-slate-100 relative">
+                ${activeDoc.saved_path || activeDoc.filename ? `
+                  <iframe src="/api/documents/view/${activeDoc.saved_path || activeDoc.filename}" class="w-full h-full border-0"></iframe>
+                ` : `
+                  <div class="flex flex-col items-center justify-center h-full text-slate-400 text-xs p-6 text-center">
+                    <i data-lucide="file-x" class="w-10 h-10 mb-2"></i>
+                    <span>No document available for preview</span>
+                  </div>
+                `}
+              </div>
+
+              <!-- Document Metadata & Checksum Bar -->
+              <div class="p-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-600 space-y-1">
+                <div class="flex justify-between">
+                  <span>SHA-256 Checksum:</span>
+                  <span class="font-mono text-slate-800 truncate max-w-[220px]">${activeDoc.sha256_hash || 'Not computed'}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>Cryptographic Anomaly Status:</span>
+                  <span class="${(activeDoc.anomaly_flags || []).length > 0 ? 'text-rose-600 font-bold' : 'text-emerald-600 font-semibold'}">
+                    ${(activeDoc.anomaly_flags || []).length > 0 ? activeDoc.anomaly_flags.join(', ') : 'No Tampering Detected'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: EXTRACTED OCR METADATA & RULE FINDINGS (7 Cols) -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col h-[700px] overflow-hidden">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center text-xs">
+                <div class="flex items-center gap-2 font-bold text-slate-900">
+                  <i data-lucide="cpu" class="w-4 h-4 text-blue-700"></i>
+                  <span>AI Extraction & Rule Validation Engine (${findings.length} Checks)</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="text-slate-500">Overall Score:</span>
+                  <span class="font-bold text-sm ${app.overall_score >= 80 ? 'text-emerald-700' : 'text-rose-700'}">${app.overall_score}%</span>
+                </div>
+              </div>
+
+              <!-- Findings List -->
+              <div class="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar text-xs">
+                ${findings.length === 0 ? `
+                  <div class="p-8 text-center text-slate-400">No findings generated yet. Document processing required.</div>
+                ` : findings.map(f => {
+                  const isPass = f.status === 'Matched';
+                  const isCritical = f.severity === 'Critical';
+                  const borderColor = isPass ? 'border-emerald-200 bg-emerald-50/30' : (isCritical ? 'border-rose-300 bg-rose-50/40' : 'border-amber-200 bg-amber-50/30');
+
+                  return `
+                    <div class="border rounded-lg p-3 space-y-2 ${borderColor}">
+                      <div class="flex justify-between items-start gap-2">
+                        <div>
+                          <div class="font-bold text-slate-900 text-xs">${f.rule_name}</div>
+                          <div class="text-[11px] text-slate-500 font-medium">Field: <strong>${f.field_name}</strong> • Ref: ${f.document_ref} (p.${f.page_ref})</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isPass ? 'bg-emerald-100 text-emerald-800' : (isCritical ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')}">
+                          ${f.status}
+                        </span>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-2 bg-white/80 p-2 rounded border border-slate-200 text-[11px]">
+                        <div>
+                          <span class="text-slate-400 block text-[10px]">AUTHORIZED REFERENCE VALUE</span>
+                          <span class="font-mono font-bold text-blue-900">${f.expected_value}</span>
+                        </div>
+                        <div>
+                          <span class="text-slate-400 block text-[10px]">EXTRACTED SUBMITTED VALUE</span>
+                          <span class="font-mono font-bold ${isPass ? 'text-emerald-800' : 'text-rose-800'}">${f.extracted_value}</span>
+                        </div>
+                      </div>
+
+                      <div class="text-[11px] text-slate-700">
+                        <strong>Explanation:</strong> ${f.explanation}
+                      </div>
+
+                      <div class="text-[11px] text-blue-950 font-medium bg-blue-50 p-1.5 rounded flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-blue-700 flex-shrink-0"></i>
+                        <span>Recommended Action: ${f.recommended_action}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Quick Action Bar -->
+              <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs">
+                <span class="text-slate-500">Statutory officer oversight mandatory</span>
+                <div class="flex gap-2">
+                  <button onclick="openActionModal('${app.id}')" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded font-semibold">
+                    Request Correction
+                  </button>
+                  <button onclick="openActionModal('${app.id}')" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-600 text-white rounded font-semibold">
+                    Accept / Approve Scrutiny
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 6. EVIDENCE-LINKED REPORT VIEW ---
+    function renderEvidenceReportView(app) {
+      if (!app) {
+        return `
+          <div class="max-w-4xl mx-auto bg-white rounded-xl border border-slate-200 shadow-sm p-12 text-center text-slate-500 text-xs">
+            No application selected for report viewing.
+          </div>
+        `;
+      }
+
+      return `
+        <div class="max-w-4xl mx-auto bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-6">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Official Evidence-Linked Verification Report</h2>
+              <p class="text-xs text-slate-500">Traceable Automated Scrutiny Matrix & Regulatory Check Records</p>
+            </div>
+            <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 rounded text-xs font-semibold hover:bg-slate-50 flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Matrix
+            </button>
+          </div>
+
+          <!-- Summary Meta Table -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs">
+            <div><span class="text-slate-500 block">APPLICATION ID:</span> <strong class="font-mono text-blue-900">${app.application_id || app.id}</strong></div>
+            <div><span class="text-slate-500 block">INSTITUTION:</span> <strong>${app.institution_name}</strong></div>
+            <div><span class="text-slate-500 block">PERMANENT ID:</span> <strong class="font-mono">${app.permanent_id}</strong></div>
+            <div><span class="text-slate-500 block">PRELIMINARY STATUS:</span> <strong class="text-blue-800">${app.status}</strong></div>
+          </div>
+
+          <!-- Findings Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200">
+              <thead class="bg-slate-100 border-b border-slate-200 text-slate-700 font-semibold">
+                <tr>
+                  <th class="p-2.5">Field / Metric</th>
+                  <th class="p-2.5">Expected Value</th>
+                  <th class="p-2.5">Extracted Value</th>
+                  <th class="p-2.5">Verification Status</th>
+                  <th class="p-2.5">Document Evidence</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${(app.findings || []).map(f => `
+                  <tr>
+                    <td class="p-2.5 font-medium">${f.field_name}</td>
+                    <td class="p-2.5 font-mono text-blue-900">${f.expected_value}</td>
+                    <td class="p-2.5 font-mono ${f.status === 'Matched' ? 'text-emerald-700' : 'text-rose-700'}">${f.extracted_value}</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${f.status === 'Matched' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${f.status}</span></td>
+                    <td class="p-2.5 font-mono text-[11px] text-slate-500">${f.document_ref} (p.${f.page_ref})</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 7. ISSUER SANDBOX PAGE ---
+    function renderIssuerSandboxPage() {
+      return `
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center gap-2 border-b border-slate-200 pb-3">
+              <i data-lucide="badge-check" class="w-6 h-6 text-emerald-600"></i>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Third-Party Issuing Authority Verification Sandbox</h2>
+                <p class="text-xs text-slate-500">Direct Electronic Verification of Certificates with External Authorities</p>
+              </div>
+            </div>
+
+            <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg text-blue-900 text-xs flex items-start gap-2">
+              <i data-lucide="info" class="w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5"></i>
+              <div>
+                <strong>Simulated Issuing Authority Verification Sandbox</strong><br/>
+                This module illustrates electronic verification against State Fire Services Directorates, Municipal Corporations, and Town Planning bodies. Results in this sandbox are simulated to demonstrate the API handshake architecture.
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Enter / Select Certificate Reference Number:</label>
+              <div class="flex gap-2">
+                <input type="text" id="pageIssuerInput" value="CERT-DEMO-101" class="flex-1 px-3 py-2 border border-slate-300 rounded font-mono text-sm focus:ring-2 focus:ring-emerald-500">
+                <button onclick="runPageIssuerQuery()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="search" class="w-4 h-4"></i> Query Authority
+                </button>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
+                <span class="text-slate-500">Sample Registry References:</span>
+                <button onclick="setCertPin('MSFS-NOC-2026-101')" class="underline text-blue-600 font-mono">MSFS-NOC-2026-101 (Fire Safety NOC)</button>
+                <button onclick="setCertPin('PMC-BCC-2024-102')" class="underline text-blue-600 font-mono">PMC-BCC-2024-102 (Bldg Completion)</button>
+                <button onclick="setCertPin('CERT-DEMO-EXPIRED')" class="underline text-rose-600 font-mono">CERT-DEMO-EXPIRED (Pollution Board)</button>
+                <button onclick="setCertPin('CERT-DEMO-TAMPERED')" class="underline text-amber-600 font-mono">CERT-DEMO-TAMPERED (Revenue Dept)</button>
+              </div>
+            </div>
+
+            <div id="pageIssuerResult" class="border border-slate-200 rounded-lg p-4 bg-slate-50 min-h-[160px] text-xs">
+              <div class="text-center text-slate-400 py-6">Click 'Query Authority' to inspect returned electronic record.</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 8. INFRASTRUCTURE COMPLIANCE REVIEW ---
+    function renderInfrastructureReviewPage(app) {
+      const items = (app && app.infrastructure_items) ? app.infrastructure_items : [];
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div>
+              <h1 class="text-xl font-bold text-slate-900">Infrastructure Evidence & Physical Norms Review</h1>
+              <p class="text-xs text-slate-500 mt-1">Inspection of Laboratories, Classrooms, Library, and Barrier-Free Accessibility Norms</p>
+            </div>
+            <span class="text-xs bg-purple-100 text-purple-900 px-3 py-1 rounded font-semibold">AICTE Approval Process Handbook (APH) 2026</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${items.map(item => `
+              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <span class="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded uppercase">${item.category}</span>
+                    <h3 class="font-bold text-sm text-slate-900 mt-1">${item.title}</h3>
+                  </div>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${item.status === 'Compliant' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${item.status}
+                  </span>
+                </div>
+
+                <p class="text-xs text-slate-600"><strong>Prescribed Norm:</strong> ${item.required_specs}</p>
+
+                <div class="p-3 bg-slate-50 rounded border border-slate-200 text-xs text-slate-700">
+                  <strong>Officer Scrutiny Observation:</strong><br/>
+                  ${item.officer_remark || 'Awaiting initial physical evidence review.'}
+                </div>
+
+                <div class="flex justify-between items-center pt-2 border-t border-slate-100 text-xs">
+                  <span class="text-slate-400">Last Verified: ${item.last_inspected || '2026-06-18'}</span>
+                  ${app ? `
+                    <button onclick="openActionModal('${app.id}')" class="text-blue-700 font-semibold hover:underline">
+                      Add Observation / Flag →
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 9. REGULATORY AUDIT TRAIL ---
+    function renderAuditTrailPage() {
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h1 class="text-xl font-bold text-slate-900">Regulatory Scrutiny Audit Trail & Oversight Log</h1>
+            <p class="text-xs text-slate-500 mt-1">Immutable record of automated engine executions, reviewer observations, and correction requests</p>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            ${auditLog.length === 0 ? `
+              <div class="p-8 text-center text-slate-400 text-xs">No audit logs recorded yet.</div>
+            ` : `
+              <div class="divide-y divide-slate-100 text-xs">
+                ${auditLog.map(log => `
+                  <div class="p-4 flex items-start gap-3 hover:bg-slate-50">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-bold flex-shrink-0">
+                      <i data-lucide="shield" class="w-4 h-4"></i>
+                    </div>
+                    <div class="flex-1 space-y-1">
+                      <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-900">${log.action_type}</span>
+                        <span class="text-[11px] text-slate-400 font-mono">${log.timestamp}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-500">
+                        Officer: <strong>${log.officer_name}</strong> (${log.officer_role}) • Application: <span class="font-mono text-blue-900">${log.application_id}</span>
+                      </div>
+                      <p class="text-xs text-slate-700 mt-1">${log.remarks}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================================================
+    // 3. AICTE ADMIN PORTAL VIEWS
+    // ========================================================
+    function renderAdminCategories() {
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h1 class="text-xl font-bold text-slate-900">Approval Category Configuration</h1>
+            <p class="text-xs text-slate-500 mt-1">Manage technical institutional application workflows and required checklists</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-xl border-2 border-blue-600 shadow-sm space-y-2">
+              <span class="bg-blue-100 text-blue-900 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Standard Annual Category</span>
+              <h3 class="font-bold text-sm text-slate-900">Extension of Approval (EoA)</h3>
+              <p class="text-xs text-slate-500">Annual renewal and validation of sanctioned intake, courses, and statutory compliance for continuing institutions.</p>
+              <div class="text-xs font-semibold text-emerald-700">✓ Active & Fully Configured</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+              <span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Institutional Appraisal</span>
+              <h3 class="font-bold text-sm text-slate-900">Grant of New Institution</h3>
+              <p class="text-xs text-slate-500">Comprehensive appraisal of newly proposed polytechnic, engineering, management, or pharmacy colleges.</p>
+              <div class="text-xs text-blue-700 font-semibold">Active Framework</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+              <span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Capacity Enhancement</span>
+              <h3 class="font-bold text-sm text-slate-900">Increase in Student Intake</h3>
+              <p class="text-xs text-slate-500">Validation of NBA accreditation and built-up area for course expansions and emerging specializations.</p>
+              <div class="text-xs text-blue-700 font-semibold">Active Framework</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminTemplates() {
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h1 class="text-xl font-bold text-slate-900">Extension of Approval (EoA) Document Template & Metadata Schema</h1>
+            <p class="text-xs text-slate-500 mt-1">Configure field schemas, expected data types, and mandatory extraction rules</p>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden text-xs">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[11px]">
+                <tr>
+                  <th class="p-3">Field Name</th>
+                  <th class="p-3">Data Type</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3">Extraction Regex / Pattern</th>
+                  <th class="p-3">Validation Rule</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="p-3 font-semibold">Permanent Institute ID</td>
+                  <td class="p-3 font-mono">String</td>
+                  <td class="p-3"><span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold">Mandatory</span></td>
+                  <td class="p-3 font-mono text-slate-500">1-\d{8,11}</td>
+                  <td class="p-3">Exact Reference Match</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">Application ID</td>
+                  <td class="p-3 font-mono">String</td>
+                  <td class="p-3"><span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold">Mandatory</span></td>
+                  <td class="p-3 font-mono text-slate-500">APP-[\w-]+</td>
+                  <td class="p-3">Current Cycle Alignment</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">Academic Year</td>
+                  <td class="p-3 font-mono">String</td>
+                  <td class="p-3"><span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold">Mandatory</span></td>
+                  <td class="p-3 font-mono text-slate-500">20\d{2}-\d{2}</td>
+                  <td class="p-3">Matches 2026-27</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">Course & Approved Intake Table</td>
+                  <td class="p-3 font-mono">Table / Array</td>
+                  <td class="p-3"><span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold">Mandatory</span></td>
+                  <td class="p-3 font-mono text-slate-500">Heuristic Table Parser</td>
+                  <td class="p-3">Intake Quota & Course Existence</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">Issuing Authority Signature Block</td>
+                  <td class="p-3 font-mono">Digital Signature</td>
+                  <td class="p-3"><span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold">Mandatory</span></td>
+                  <td class="p-3 font-mono text-slate-500">Member Secretary / DSC</td>
+                  <td class="p-3">Signature Verification</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminRulesConfig() {
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h1 class="text-xl font-bold text-slate-900">Regulatory Compliance Verification Rules</h1>
+            <p class="text-xs text-slate-500 mt-1">Configurable verification rules executed during document ingestion</p>
+          </div>
+
+          <div class="space-y-3">
+            ${complianceRules.map(rule => `
+              <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between gap-4 text-xs">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-blue-900 font-bold">${rule.rule_id}</span>
+                    <span class="font-bold text-slate-900">${rule.rule_name}</span>
+                    <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px]">${rule.category}</span>
+                  </div>
+                  <p class="text-slate-600">${rule.description}</p>
+                </div>
+                <button onclick="toggleRuleActive('${rule.rule_id}')" class="px-3 py-1 rounded text-xs font-semibold ${rule.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                  ${rule.is_active ? 'Active' : 'Disabled'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminRefRecords() {
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h1 class="text-xl font-bold text-slate-900">Institutional Reference Records Repository</h1>
+            <p class="text-xs text-slate-500 mt-1">Configurable benchmark institutional records used to validate submitted documents</p>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4 text-xs">
+            <div class="bg-blue-50 border border-blue-200 p-3 rounded text-blue-900 font-medium">
+              Authorized AICTE Institutional Reference Repository for benchmark comparison.
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-slate-500 font-semibold mb-1">INSTITUTION NAME</label>
+                <input type="text" id="refInstName" value="${referenceInstitution.institution_name || ''}" class="w-full px-3 py-2 border border-slate-300 rounded font-semibold">
+              </div>
+              <div>
+                <label class="block text-slate-500 font-semibold mb-1">PERMANENT INSTITUTE ID</label>
+                <input type="text" id="refPermId" value="${referenceInstitution.permanent_id || ''}" class="w-full px-3 py-2 border border-slate-300 rounded font-mono font-semibold">
+              </div>
+              <div>
+                <label class="block text-slate-500 font-semibold mb-1">APPLICATION ID</label>
+                <input type="text" id="refAppId" value="${referenceInstitution.application_id || ''}" class="w-full px-3 py-2 border border-slate-300 rounded font-mono font-semibold">
+              </div>
+              <div>
+                <label class="block text-slate-500 font-semibold mb-1">ACADEMIC YEAR</label>
+                <input type="text" id="refAy" value="${referenceInstitution.academic_year || ''}" class="w-full px-3 py-2 border border-slate-300 rounded font-semibold">
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200">
+              <h4 class="font-bold text-slate-800 mb-2">Sanctioned Courses and Intake Quotas:</h4>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded border border-slate-200">
+                  <span>Computer Engineering (UG)</span>
+                  <span class="font-bold text-blue-900 font-mono">120 Seats</span>
+                </div>
+                <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded border border-slate-200">
+                  <span>Artificial Intelligence and Data Science (UG)</span>
+                  <span class="font-bold text-blue-900 font-mono">60 Seats</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button onclick="saveReferenceRecord()" class="bg-blue-700 hover:bg-blue-600 text-white px-4 py-2 rounded font-semibold">
+                Save Reference Values
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================================================
+    // 4. ACTION HANDLERS & API CALLS
+    // ========================================================
+    async function handleApplicationSubmission(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('eoaFileInput');
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert('Please select an official Extension of Approval (EoA) PDF document to upload.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      const progressBox = document.getElementById('submissionProgress');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      progressBox.classList.remove('hidden');
+
+      const instName = document.getElementById('appInstName').value.trim();
+      const permId = document.getElementById('appPermId').value.trim();
+      const appId = document.getElementById('appIdInput').value.trim();
+      const category = document.getElementById('appCategory').value;
+      const ay = document.getElementById('appAcademicYear').value;
+      const email = document.getElementById('appEmail').value.trim();
+      const file = fileInput.files[0];
+
+      try {
+        // 1. Create Application
+        document.getElementById('progressText').innerText = "1/3. Initializing application record in council repository...";
+        const createRes = await fetch('/api/applications/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            institution_name: instName,
+            permanent_id: permId,
+            application_id: appId,
+            category: category,
+            academic_year: ay,
+            contact_email: email
+          })
+        });
+        const createJson = await createRes.json();
+        const createdAppId = createJson.data.id;
+
+        // 2. Upload Document & Run OCR Text Extraction + Verification
+        document.getElementById('progressText').innerText = "2/3. Extracting digital PDF text with PyMuPDF & parsing regulatory metadata...";
+        const formData = new FormData();
+        formData.append('doc_type', 'Extension of Approval (EoA)');
+        formData.append('file', file);
+
+        const uploadRes = await fetch(`/api/applications/${createdAppId}/upload-document`, {
+          method: 'POST',
+          body: formData
+        });
+        const uploadJson = await uploadRes.json();
+
+        // 3. Submit Application for Scrutiny
+        document.getElementById('progressText').innerText = "3/3. Cross-referencing institutional reference records & logging audit trail...";
+        await fetch(`/api/applications/${createdAppId}/submit`, { method: 'POST' });
+
+        // Reload fresh data
+        await loadInitialData();
+        currentAppId = createdAppId;
+
+        // Redirect to workspace / details to view results
+        switchTab('workspace', createdAppId);
+      } catch (err) {
+        console.error('Submission error:', err);
+        alert('Application processing encountered an error. Please check console logs.');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        progressBox.classList.add('hidden');
+      }
+    }
+
+    // Modal Control Functions
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openVerificationReportModal(appId) {
+      const app = applications.find(a => a.id === appId) || applications[0] || {};
+      const body = document.getElementById('reportModalBody');
+      const findings = app.findings || [];
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
+            <div><span class="text-slate-400 block">APPLICATION ID:</span> <strong class="font-mono text-blue-900">${app.application_id || app.id}</strong></div>
+            <div><span class="text-slate-400 block">INSTITUTION:</span> <strong>${app.institution_name}</strong></div>
+            <div><span class="text-slate-400 block">PERMANENT ID:</span> <strong class="font-mono">${app.permanent_id}</strong></div>
+            <div><span class="text-slate-400 block">OVERALL SCORE:</span> <strong class="text-blue-800">${app.overall_score}%</strong></div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="font-bold text-slate-800 text-xs">Automated Finding Records:</h4>
+            ${findings.length === 0 ? '<div class="text-slate-400 text-xs">No automated findings available.</div>' : findings.map(f => `
+              <div class="border rounded-lg p-3 space-y-1.5 ${f.status === 'Matched' ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/40 border-rose-200'}">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="font-bold text-slate-900">${f.rule_name}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${f.status === 'Matched' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${f.status}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px] bg-white p-2 rounded border border-slate-200">
+                  <div>Expected: <span class="font-mono font-bold">${f.expected_value}</span></div>
+                  <div>Extracted: <span class="font-mono font-bold">${f.extracted_value}</span></div>
+                </div>
+                <p class="text-[11px] text-slate-700"><strong>Finding:</strong> ${f.explanation}</p>
+                <p class="text-[11px] text-blue-900 font-medium">Recommended Action: ${f.recommended_action}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      openModal('reportModal');
+      lucide.createIcons();
+    }
+
+    function openActionModal(appId) {
+      currentAppId = appId;
+      openModal('actionModal');
+    }
+
+    async function submitReviewerAction() {
+      const type = document.getElementById('actionTypeSelect').value;
+      const remarks = document.getElementById('actionRemarksInput').value;
+      if (!remarks.trim()) {
+        alert('Please enter remarks for this regulatory action.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/officer/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            application_id: currentAppId,
+            officer_name: 'Dr. R. K. Sharma',
+            officer_role: 'Scrutiny Officer - Western Regional Office',
+            action_type: type,
+            remarks: remarks
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          closeModal('actionModal');
+          await loadInitialData();
+          renderCurrentView();
+        }
+      } catch (err) {
+        console.error('Submit action error:', err);
+      }
+    }
+
+    // Issuer Sandbox Functions
+    function setCertPin(val) {
+      const input = document.getElementById('issuerCertInput') || document.getElementById('pageIssuerInput');
+      if (input) input.value = val;
+    }
+
+    async function runIssuerQuery() {
+      const cert = document.getElementById('issuerCertInput').value;
+      const box = document.getElementById('issuerResultBox');
+      box.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">Querying simulated authority registry...</div>`;
+
+      try {
+        const res = await fetch('/api/issuer/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cert_number: cert, application_id: currentAppId })
+        });
+        const json = await res.json();
+        const data = json.data;
+
+        box.innerHTML = `
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between items-center border-b pb-1.5">
+              <span class="font-bold text-slate-900">${data.source_name}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${data.verification_status.includes('Verified') ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${data.verification_status}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div><strong>Certificate No:</strong> ${data.cert_number}</div>
+              <div><strong>Query Timestamp:</strong> ${data.timestamp}</div>
+              <div><strong>Issued To:</strong> ${data.returned_details.issued_to || 'N/A'}</div>
+              <div><strong>Validity Status:</strong> ${data.returned_details.valid_till || 'N/A'}</div>
+            </div>
+            <div class="p-2 bg-slate-100 rounded text-slate-700">
+              ${data.explanation}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="text-xs text-rose-600">Verification request error</div>`;
+      }
+    }
+
+    async function runPageIssuerQuery() {
+      const cert = document.getElementById('pageIssuerInput').value;
+      const box = document.getElementById('pageIssuerResult');
+      box.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">Querying simulated authority registry...</div>`;
+
+      try {
+        const res = await fetch('/api/issuer/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cert_number: cert, application_id: currentAppId })
+        });
+        const json = await res.json();
+        const data = json.data;
+
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+              <span class="font-bold text-slate-900 text-sm">${data.source_name}</span>
+              <span class="px-2.5 py-0.5 rounded text-xs font-bold ${data.verification_status.includes('Verified') ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${data.verification_status}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div><strong>Certificate Ref No:</strong> <span class="font-mono">${data.cert_number}</span></div>
+              <div><strong>Timestamp:</strong> ${data.timestamp}</div>
+              <div><strong>Issued To:</strong> ${data.returned_details.issued_to || 'N/A'}</div>
+              <div><strong>Validity Period:</strong> ${data.returned_details.valid_till || 'N/A'}</div>
+            </div>
+            <div class="p-3 bg-white rounded border border-slate-200 text-xs">
+              <strong>Audit Explanation:</strong><br/>
+              ${data.explanation}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="text-xs text-rose-600">Verification request error</div>`;
+      }
+    }
+
+    async function saveReferenceRecord() {
+      const name = document.getElementById('refInstName').value;
+      const pid = document.getElementById('refPermId').value;
+      const aid = document.getElementById('refAppId').value;
+      const ay = document.getElementById('refAy').value;
+
+      try {
+        const res = await fetch('/api/admin/reference-record', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            institution_name: name,
+            permanent_id: pid,
+            application_id: aid,
+            academic_year: ay
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          referenceInstitution = json.data;
+          alert('Institutional reference records updated successfully.');
+        }
+      } catch (err) {
+        console.error('Save reference error:', err);
+      }
+    }
+
+    async function toggleRuleActive(ruleId) {
+      try {
+        const res = await fetch(`/api/admin/rules/toggle/${ruleId}`, { method: 'POST' });
+        const json = await res.json();
+        if (json.status === 'success') {
+          const rule = complianceRules.find(r => r.rule_id === ruleId);
+          if (rule) rule.is_active = json.rule.is_active;
+          renderCurrentView();
+        }
+      } catch (err) {
+        console.error('Toggle rule error:', err);
+      }
+    }
+
+    // Helper Styles
+    function getStatusBadgeClass(status) {
+      if (status === 'Preliminary Checks Completed' || status === 'Scrutiny Completed') return 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+      if (status === 'Correction Required') return 'bg-rose-100 text-rose-800 border border-rose-300';
+      if (status === 'Under Scrutiny' || status === 'Inspection Recommended') return 'bg-amber-100 text-amber-800 border border-amber-300';
+      return 'bg-blue-100 text-blue-800 border border-blue-300';
+    }
+  </script>
+</body>
+</html>
